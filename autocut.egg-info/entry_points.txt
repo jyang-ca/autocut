@@ -1,0 +1,2 @@
+[console_scripts]
+autocut = autocut.__main__:main

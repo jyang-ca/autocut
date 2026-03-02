@@ -1,0 +1,70 @@
+Metadata-Version: 2.4
+Name: autocut
+Version: 0.1.0
+Summary: Live-to-EDL auto editing pipeline
+Author: autocut
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: numpy>=1.26
+Requires-Dist: pandas>=2.1
+Requires-Dist: scipy>=1.11
+Requires-Dist: librosa>=0.10
+Requires-Dist: soundfile>=0.12
+Requires-Dist: yt-dlp>=2024.10.22
+Requires-Dist: opencv-python>=4.10
+Requires-Dist: scikit-learn>=1.4
+Requires-Dist: joblib>=1.3
+Provides-Extra: ml
+Requires-Dist: lightgbm>=4.5; extra == "ml"
+Requires-Dist: faiss-cpu>=1.8; extra == "ml"
+Provides-Extra: debug
+Requires-Dist: matplotlib>=3.8; extra == "debug"
+Provides-Extra: face
+Requires-Dist: mediapipe>=0.10; extra == "face"
+
+# autocut
+
+라이브 원본 영상에서 `EDL(JSON)`을 중간 산출물로 생성하고, 이를 기반으로 편집 영상을 렌더링하는 파이프라인입니다.
+
+## Quick Start
+
+```bash
+cd /Users/Jiho/Public/project/video_edit/autocut
+python -m venv .venv
+source .venv/bin/activate
+pip install -U pip
+pip install -e .
+```
+
+필수 시스템 의존성:
+- `ffmpeg`
+- `ffprobe`
+- `yt-dlp`
+
+## Pipeline
+
+```bash
+python -m autocut download --pairs data/pairs.json
+python -m autocut preprocess --pairs data/pairs.json
+python -m autocut extract-teacher-edl --pairs data/pairs.json
+python -m autocut build-style --pairs data/pairs.json --out data/models/style_stats.json
+python -m autocut train-highlight --pairs data/pairs.json --out data/models/highlight_lgbm.txt
+```
+
+신규 라이브 편집:
+
+```bash
+python -m autocut edit \
+  --live-url "https://youtu.be/XXXX" \
+  --model data/models/highlight_lgbm.txt \
+  --style data/models/style_stats.json \
+  --out outputs/auto.mp4
+```
+
+## Debug
+
+```bash
+python -m autocut plot-alignment --mapping data/proc/001/mapping.json --out outputs/align_001.png
+python -m autocut preview-reframe --live data/raw/001/live.mp4 --edl data/proc/001/teacher_edl.json --out outputs/reframe_preview_001.mp4
+python -m autocut reproduce-teacher --pairs data/pairs.json --pair-id 1 --out-root outputs/teacher_repro
+```
